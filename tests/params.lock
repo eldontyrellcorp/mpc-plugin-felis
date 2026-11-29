@@ -1,0 +1,63 @@
+# index, name: Felis's parameters (tests/check_params.py)
+0	Volume
+1	Pitch Bend
+2	Octave Shift
+3	Glide
+4	LFO Freq
+5	VCO1 Fine
+6	VCO1 Coarse
+7	Kbd Control
+8	VCO1 Mod 1
+9	VCO1 Depth 1
+10	VCO1 Mod 2
+11	VCO1 Depth 2
+12	PW Source
+13	Pulse Width
+14	VCO1 Sub
+15	VCO1 Saw
+16	VCO1 Triangle
+17	VCO1 Pulse
+18	VCO2 Fine
+19	Sync
+20	VCO2 Mod 1
+21	VCO2 Depth 1
+22	VCO2 Mod 2
+23	VCO2 Depth 2
+24	VCO2 Sub
+25	VCO2 Square
+26	VCO2 Saw
+27	VCO1 Audio
+28	VCF Kbd
+29	VCF Mod 1
+30	VCF Depth 1
+31	VCF Mod 2
+32	VCF Depth 2
+33	Cutoff
+34	Resonance
+35	Attack
+36	Decay
+37	Sustain
+38	Release
+39	AR Attack
+40	AR Release
+41	ADSR Repeat
+42	S+H Source
+43	LFO Delay
+44	VCA Mode
+45	Noise Level
+46	Program
+47	Program View
+48	VCO1 CV
+49	VCO1 CV Amt
+50	VCO2 CV
+51	VCO2 CV Amt
+52	VCF Fc CV
+53	VCF Fc Amt
+54	VCF Q CV
+55	VCF Q Amt
+56	VCA CV
+57	VCA CV Amt
+58	Gate In
+59	Gate In Amt
+60	Random
+61	Random Kind

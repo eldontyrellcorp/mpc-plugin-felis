@@ -1,0 +1,17 @@
+{
+  "name": "Felis",
+  "manufacturer": "Stephane Schmitz",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "SkFL",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/felis-arm32.so",
+  "file64": "VST/felis-arm64.so",
+  "description": "Felis: a duophonic analogue-style synthesizer laid out like the 1970s two-oscillator cat. Two VCOs with sub octaves and mixable waveforms, sync, cross modulation, a four-pole OTA low-pass filter, ADSR and AR, LFO with delay, sample and hold, ADSR repeat; every modulation a three-way switch and a depth knob. An internal patch bay for the input jacks, a random patch generator, 118 programs.",
+  "author": "Stephane Schmitz",
+  "url": "https://github.com/eldontyrellcorp/mpc-plugin-felis",
+  "license": "GPL-3.0-only"
+}
