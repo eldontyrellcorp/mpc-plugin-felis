@@ -342,6 +342,13 @@ int main(int argc, char** argv)
         check(near(f, 246.94, 10), fmt("pitch wheel up: %.2f Hz (B3)", f));
         p.render({{0, 0xE0, 0, 64}}, 0.05);
 
+        // MIDI CC: the controllers move their controls (74 cutoff, 71 resonance, 7 volume), switches by zones
+        p.render({{0, 0xB0, 74, 127}, {0, 0xB0, 71, 0}, {0, 0xB0, 7, 127}}, 0.05);
+        check(std::fabs(p.get(p.find("Cutoff")) - (1.0)) < 0.01 && std::fabs(p.get(p.find("Resonance")) - (0.0)) < 0.01 &&
+                  std::fabs(p.get(p.find("Volume")) - (1.0)) < 0.01, "CC 74/71/7 move Cutoff, Resonance, Volume");
+        p.render({{0, 0xB0, 74, 64}, {0, 0xB0, 89, 127}}, 0.05);
+        check(std::fabs(p.get(p.find("Cutoff")) - (64.0 / 127.0)) < 0.01, "CC 74 at 64 is half");
+        check(std::fabs(p.get(p.find("Kbd Control")) - (1.0)) < 0.01, "CC 89 at 127 puts the KBD CONTROL switch on POLY");
         // VCO 2 alone, FINE TUNE
         plain(p);
         p.pick("VCO1 Audio", 0, 2);

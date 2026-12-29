@@ -115,6 +115,45 @@ The output sockets (KB CV, GATE, ADSR, AR) are the sources; EXT AUDIO, PHONES an
 
 The two oscillators are band-limited, sync included. Everything runs at twice the host's rate.
 
+## MIDI controllers
+
+Felis answers MIDI CC messages (on any channel the MPC sends to it): the control moves on screen and in the sound, and
+the MPC's own parameter display follows. A switch takes its position from an equal part of 0 to 127. Where the MIDI
+specification has a standard number for the job, Felis uses it; the other controls sit on numbers it leaves undefined or
+general purpose.
+
+| CC | Control | | CC | Control |
+|---|---|---|---|---|
+| 1 | MOD WHEEL (a patch-bay source) | | 71 | VCF Q (resonance) |
+| 3 | VCO 1 FINE | | 72 | ADSR RELEASE |
+| 5 | GLIDE (portamento time) | | 73 | ADSR ATTACK |
+| 7 | VOLUME | | 74 | VCF Fc (cutoff) |
+| 9 | VCO 1 COARSE | | 75 | ADSR DECAY |
+| 14 | VCO 1 depth 2 | | 76 | LFO FREQ (vibrato rate) |
+| 15 | PULSE WIDTH | | 77 | VCO 1 depth 1 (vibrato depth) |
+| 16 | VCO 1 sub octave | | 78 | LFO DELAY (vibrato delay) |
+| 17 | VCO 1 sawtooth | | 80–83 | patch bay amounts: VCO 1, VCO 2, VCF Fc, VCF Q |
+| 18 | VCO 1 triangle | | 85, 86 | patch bay amounts: VCA, GATE |
+| 19 | VCO 1 pulse | | 87 | OCTAVE SHIFT (switch) |
+| 20 | VCO 2 depth 1 | | 89 | KEYBOARD CONTROL (switch) |
+| 21 | VCO 2 depth 2 | | 90 | VCO 1 depth 1 source (switch) |
+| 22 | VCO 2 sub octave | | 94 | VCO 2 FINE TUNE (detune) |
+| 23 | VCO 2 square | | 102 | VCO 1 depth 2 source (switch) |
+| 24 | VCO 2 sawtooth | | 103 | PULSE WIDTH source (switch) |
+| 25 | VCF KEYBOARD | | 104 | VCO 2 depth 1 source (switch) |
+| 26 | VCF depth 1 | | 105 | VCO 2 depth 2 source (switch) |
+| 27 | VCF depth 2 | | 106 | SYNC (switch) |
+| 28 | ADSR SUSTAIN | | 107 | VCO 1 AUDIO (switch) |
+| 29 | AR ATTACK | | 108 | VCF depth 1 source (switch) |
+| 30 | AR RELEASE | | 109 | VCF depth 2 source (switch) |
+| 31 | NOISE | | 110 | ADSR REPEAT (switch) |
+| | | | 111 | S+H SOURCE (switch) |
+| | | | 112 | VCA MODE (switch) |
+| | | | 113–118 | patch bay sources: VCO 1, VCO 2, VCF Fc, VCF Q, VCA, GATE |
+
+Also: pitch bend, program change (0 to 117), and CC 120 / 123 (all notes off). Velocity and the mod wheel are
+patch-bay sources, so they act only where a socket takes them.
+
 ## Random patches
 
 The RANDOM key next to the program display writes a new patch onto the whole panel: every fader, knob and switch takes
@@ -193,6 +232,17 @@ sh tests/run.sh             # the tests
 ```
 
 `tools/make_skin.py` draws the pages. `tests/params.lock` keeps the parameters' numbers: new parameters go at the end.
+
+## Changes
+
+**1.1.0**
+- MIDI CC control: 57 controllers move the panel's faders, knobs and switches, with the standard numbers where the MIDI
+  specification has one (74 cutoff, 71 resonance, 73 attack, 72 release, 75 decay, 5 glide, 7 volume, 76 and 78 LFO
+  rate and delay, 77 vibrato depth, 94 detune). The screen and the MPC's parameter display follow. See "MIDI controllers".
+- A CC that arrives in the middle of an audio buffer takes effect at once, not at the next buffer.
+- The parameters are unchanged (62, same numbers): projects saved with 1.0.0 load as they were.
+
+**1.0.0**: the first release.
 
 ## Licence
 

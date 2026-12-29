@@ -350,7 +350,7 @@ public:
         tellHost();
         const int n = ctx.numFrames;
         if (ctx.numOutputs < 1 || ctx.outputs[0] == nullptr) { inAudio_ = false; return; }
-        const Settings st = settings();
+        Settings st = settings();
         float* outL = ctx.outputs[0];
         float* outR = ctx.numOutputs > 1 ? ctx.outputs[1] : nullptr;
         int pos = 0;
@@ -359,7 +359,7 @@ public:
             const int at = e < ctx.numMidiEvents ? mpc::clamp(ctx.midi[e].sampleOffset, pos, n) : n;
             if (at > pos) engine_.render(st, outL + pos, at - pos);
             pos = at;
-            if (e < ctx.numMidiEvents) midi(ctx.midi[e]);
+            if (e < ctx.numMidiEvents && midi(ctx.midi[e])) st = settings();   // (a CC moved a control)
         }
         for (int i = 0; i < n; ++i)
             if (!std::isfinite(outL[i])) { engine_.reset(); std::memset(outL, 0, sizeof(float) * (size_t)n); break; }
@@ -524,14 +524,59 @@ private:
         return s;
     }
 
-    void midi(const mpc::MidiEvent& m)
+    // MIDI CC -> control. The standard "sound controller" numbers where one fits (5 portamento time, 7 volume,
+    // 71 resonance, 72 release, 73 attack, 74 cutoff, 75 decay, 76 vibrato rate, 77 vibrato depth, 78 vibrato delay,
+    // 94 detune); the rest sit on numbers the MIDI spec leaves undefined or general purpose. (CC 1, the mod wheel, is
+    // a patch-bay source and CC 120/123 silence the voices: see midi().) Keep README.md's table in step.
+    struct CcMap { int cc; int param; };
+    static const CcMap* ccMap(int& n)
+    {
+        static const CcMap map[] = {
+            {3, kV1Fine}, {5, kGlide}, {7, kVolume}, {9, kV1Coarse}, {14, kV1Mod2}, {15, kPw},
+            {16, kV1Sub}, {17, kV1Saw}, {18, kV1Tri}, {19, kV1Pulse},
+            {20, kV2Mod1}, {21, kV2Mod2}, {22, kV2Sub}, {23, kV2Square}, {24, kV2Saw},
+            {25, kVcfKbd}, {26, kF1}, {27, kF2}, {28, kSustain}, {29, kArAttack}, {30, kArRelease}, {31, kNoise},
+            {71, kQ}, {72, kRelease}, {73, kAttack}, {74, kFc}, {75, kDecay}, {76, kLfoFreq}, {77, kV1Mod1}, {78, kLfoDelay},
+            {80, kV1CvAmt}, {81, kV2CvAmt}, {82, kFcCvAmt}, {83, kQCvAmt}, {85, kVcaCvAmt}, {86, kGateAmt},
+            {87, kOctave}, {89, kKbdCtrl}, {90, kV1Mod1Src}, {94, kV2Fine},
+            {102, kV1Mod2Src}, {103, kPwSrc}, {104, kV2Mod1Src}, {105, kV2Mod2Src}, {106, kSync}, {107, kV1Audio},
+            {108, kF1Src}, {109, kF2Src}, {110, kRepeat}, {111, kSH}, {112, kVca},
+            {113, kV1CvSrc}, {114, kV2CvSrc}, {115, kFcCvSrc}, {116, kQCvSrc}, {117, kVcaCvSrc}, {118, kGateSrc},
+        };
+        n = (int)(sizeof(map) / sizeof(map[0]));
+        return map;
+    }
+
+    // A controller moves its control (and the host's screen with it); a switch takes its position from an equal
+    // part of 0..127. True if one moved.
+    bool controlChange(int cc, int value)
+    {
+        int n = 0;
+        const CcMap* map = ccMap(n);
+        for (int k = 0; k < n; ++k)
+        {
+            if (map[k].cc != cc) continue;
+            const int i = map[k].param, steps = stepsOf(i);
+            const float x = (float)mpc::clamp(value, 0, 127) / 127.0f;
+            mirroring_.fetch_add(1, std::memory_order_relaxed);
+            mirror(i, steps >= 2 ? (float)zone(x, steps) / (float)(steps - 1) : x, true);
+            if (i == kKbdCtrl) notify(kV1Coarse);
+            mirroring_.fetch_sub(1, std::memory_order_relaxed);
+            return true;
+        }
+        return false;
+    }
+
+    bool midi(const mpc::MidiEvent& m)
     {
         if (m.isNoteOn()) engine_.noteOn(m.note(), (float)m.velocity() / 127.0f);
         else if (m.isController() && m.controller() == 1) engine_.setModWheel((float)m.controllerValue() / 127.0f);
+        else if (m.isController() && controlChange(m.controller(), m.controllerValue())) return true;
         else if (m.isNoteOff()) engine_.noteOff(m.note());
         else if (m.isPitchBend()) engine_.setWheel(2.0f * (float)m.pitchBend() / 8192.0f);
         else if (m.isAllNotesOff()) engine_.allOff();
         else if (m.isProgramChange()) selectProgram(m.data[1]);
+        return false;
     }
 
     // ------------------------------------------------------------------ the random patch generator
